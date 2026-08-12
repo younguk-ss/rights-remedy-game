@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="ko" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>권리 구제 마스터 게임</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&amp;family=Noto+Sans+KR:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+  html, body { height: 100%; margin: 0; }
+  * { box-sizing: border-box; }
+  .font-title { font-family: 'Black Han Sans', sans-serif; }
+  .font-body { font-family: 'Noto Sans KR', sans-serif; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes bounceIn { 0% { opacity:0; transform:scale(0.3); } 50% { opacity:1; transform:scale(1.05); } 70% { transform:scale(0.9); } 100% { transform:scale(1); } }
+  @keyframes shake { 0%,100% { transform:translateX(0); } 10%,30%,50%,70%,90% { transform:translateX(-4px); } 20%,40%,60%,80% { transform:translateX(4px); } }
+  @keyframes slideInRight { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes toastIn { from { opacity:0; transform:translateY(-20px) scale(0.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+  @keyframes toastOut { from { opacity:1; transform:translateY(0) scale(1); } to { opacity:0; transform:translateY(-20px) scale(0.9); } }
+  @keyframes pulseGlow { 0%,100% { box-shadow:0 0 5px rgba(99,102,241,0.3); } 50% { box-shadow:0 0 20px rgba(99,102,241,0.6); } }
+  @keyframes confetti { 0% { transform:translateY(0) rotate(0deg); opacity:1; } 100% { transform:translateY(-100px) rotate(720deg); opacity:0; } }
+  .anim-fadeUp { animation: fadeUp 0.5s ease-out both; }
+  .anim-bounceIn { animation: bounceIn 0.6s ease-out both; }
+  .anim-shake { animation: shake 0.5s ease-out; }
+  .anim-slideIn { animation: slideInRight 0.4s ease-out both; }
+  .anim-toast-in { animation: toastIn 0.3s ease-out both; }
+  .anim-toast-out { animation: toastOut 0.3s ease-in both; }
+  .anim-pulse { animation: pulseGlow 2s ease-in-out infinite; }
+  .step-indicator { transition: all 0.4s ease; }
+  .card-hover { transition: all 0.25s ease; }
+  .card-hover:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(99,102,241,0.2); }
+  .btn-press { transition: all 0.15s ease; }
+  .btn-press:active { transform: scale(0.96); }
+  input:focus, textarea:focus, select:focus { outline: none; box-shadow: 0 0 0 2px rgba(99,102,241,0.5); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #1a1a2e; }
+  ::-webkit-scrollbar-thumb { background: #3b3b5c; border-radius: 3px; }
+</style>
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        dark: { bg: '#0f0e17', card: '#1e1e32', surface: '#1a1a2e' },
+        pri: '#6366f1',
+        sec: '#f59e0b',
+        ok: '#10b981',
+        err: '#ef4444',
+        txt: '#e2e8f0',
+        muted: '#94a3b8'
+      }
+    }
+  }
+}
+</script>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-dark-bg font-body text-txt overflow-auto">
+  <div id="app" class="h-full w-full flex flex-col"><!-- Toast Container -->
+   <div id="toast-container" class="fixed top-4 right-4 z-[999] flex flex-col gap-2 pointer-events-none" style="max-width:340px;"></div><!-- Feedback Overlay -->
+   <div id="feedback-overlay" class="fixed inset-0 z-[900] flex items-center justify-center hidden" style="background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);">
+    <div id="feedback-card" class="rounded-2xl p-8 text-center max-w-sm mx-4" style="min-width:280px;">
+     <div id="feedback-icon" class="text-6xl mb-3"></div>
+     <div id="feedback-title" class="font-title text-2xl mb-2"></div>
+     <div id="feedback-msg" class="text-base leading-relaxed"></div>
+    </div>
+   </div><!-- SCREENS --> <!-- Home -->
+   <div id="screen-home" class="screen flex-1 flex flex-col items-center justify-center p-6 text-center">
+    <div class="anim-bounceIn mb-6">
+     <div class="text-7xl mb-4">
+      ⚖️
+     </div>
+     <h1 id="home-title" class="font-title text-3xl sm:text-4xl text-pri mb-2">권리 구제 마스터 게임</h1>
+     <p class="text-muted text-sm">권리 침해 사건을 읽고 올바른 구제 절차를 선택하세요!</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-4 mt-4 anim-fadeUp" style="animation-delay:0.3s;"><button onclick="showScreen('teacher-login')" class="btn-press px-8 py-4 rounded-xl bg-pri text-white font-semibold text-lg hover:bg-indigo-500 flex items-center gap-2 justify-center"> <i data-lucide="shield" class="w-5 h-5"></i> 교사 모드 </button> <button onclick="showScreen('student-login')" class="btn-press px-8 py-4 rounded-xl bg-sec text-dark-bg font-semibold text-lg hover:bg-amber-400 flex items-center gap-2 justify-center"> <i data-lucide="user" class="w-5 h-5"></i> 학생 모드 </button>
+    </div>
+   </div><!-- Teacher Login -->
+   <div id="screen-teacher-login" class="screen hidden flex-1 flex flex-col items-center justify-center p-6">
+    <div class="bg-dark-card rounded-2xl p-8 w-full max-w-sm anim-fadeUp"><button onclick="showScreen('home')" class="text-muted hover:text-txt mb-4 flex items-center gap-1 text-sm"><i data-lucide="arrow-left" class="w-4 h-4"></i> 돌아가기</button>
+     <h2 class="font-title text-2xl text-pri mb-6 text-center"><i data-lucide="lock" class="w-6 h-6 inline"></i> 교사 로그인</h2>
+     <form onsubmit="handleTeacherLogin(event)"><label class="block text-sm text-muted mb-1">비밀번호</label> <input id="teacher-pw" type="password" class="w-full bg-dark-surface border border-gray-700 rounded-lg px-4 py-3 text-txt mb-4" placeholder="비밀번호를 입력하세요"> <button type="submit" class="btn-press w-full py-3 rounded-lg bg-pri text-white font-semibold hover:bg-indigo-500">로그인</button>
+     </form>
+    </div>
+   </div><!-- Teacher Dashboard -->
+   <div id="screen-teacher-dash" class="screen hidden flex-1 flex flex-col p-4 sm:p-6 overflow-auto">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+     <div class="flex items-center gap-3"><button onclick="showScreen('home')" class="text-muted hover:text-txt"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+      <h2 class="font-title text-2xl text-pri">📋 사건 관리</h2>
+     </div>
+     <div class="flex gap-2"><button onclick="showScreen('teacher-student-mgmt');renderStudents()" class="btn-press px-4 py-2 rounded-lg bg-dark-card border border-gray-700 text-sm hover:border-pri flex items-center gap-1"><i data-lucide="users" class="w-4 h-4"></i> 학생관리</button> <button onclick="openCaseForm()" class="btn-press px-4 py-2 rounded-lg bg-pri text-white text-sm hover:bg-indigo-500 flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> 새 사건</button>
+     </div>
+    </div>
+    <div id="case-list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <div id="no-cases" class="hidden flex-1 flex flex-col items-center justify-center text-muted text-center py-12">
+     <div class="text-5xl mb-3">
+      📂
+     </div>
+     <p>등록된 사건이 없습니다.</p>
+     <p class="text-sm mt-1">새 사건을 만들어보세요!</p>
+    </div>
+   </div><!-- Teacher Case Form -->
+   <div id="screen-teacher-form" class="screen hidden flex-1 flex flex-col p-4 sm:p-6 overflow-auto">
+    <div class="flex items-center gap-3 mb-6"><button onclick="showScreen('teacher-dash');renderCases()" class="text-muted hover:text-txt"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+     <h2 id="form-title" class="font-title text-2xl text-pri">새 사건 만들기</h2>
+    </div>
+    <form id="case-form" onsubmit="handleCaseSubmit(event)" class="max-w-2xl space-y-5"><input type="hidden" id="case-id">
+     <div><label class="block text-sm text-muted mb-1">사건 제목 *</label> <input id="cf-title" required class="w-full bg-dark-card border border-gray-700 rounded-lg px-4 py-3 text-txt" placeholder="예: 불량 식품 피해 사건">
+     </div>
+     <div><label class="block text-sm text-muted mb-1">스토리 *</label> <textarea id="cf-story" required rows="4" class="w-full bg-dark-card border border-gray-700 rounded-lg px-4 py-3 text-txt" placeholder="학생이 읽을 사건 스토리를 작성하세요..."></textarea>
+     </div><!-- STEP 1 -->
+     <fieldset class="border border-gray-700 rounded-xl p-4 space-y-3"><legend class="text-pri font-semibold px-2">STEP 1 — 위원회</legend>
+      <div><label class="block text-sm text-muted mb-1">정답 위원회 *</label> <select id="cf-s1-answer" required class="w-full bg-dark-card border border-gray-700 rounded-lg px-4 py-3 text-txt" onchange="toggleS1Resolved()"> <option value="">선택하세요</option> <option value="한국소비자원">한국소비자원</option> <option value="언론중재위원회">언론중재위원회</option> <option value="국민권익위원회">국민권익위원회</option> <option value="국가인권위원회">국가인권위원회</option> <option value="해당사항없음">해당사항없음</option> </select>
+      </div>
+      <div id="s1-resolved-wrap"><label class="block text-sm text-muted mb-1">해결 여부 *</label>
+       <div class="flex gap-4"><label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="s1resolved" value="해결됨" class="accent-pri"> <span>해결됨</span></label> <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="s1resolved" value="해결안됨" class="accent-pri"> <span>해결안됨</span></label>
+       </div>
+      </div>
+     </fieldset><!-- STEP 2 -->
+     <fieldset class="border border-gray-700 rounded-xl p-4 space-y-3"><legend class="text-sec font-semibold px-2">STEP 2 — 재판</legend>
+      <div><label class="block text-sm text-muted mb-1">정답 재판 *</label> <select id="cf-s2-answer" required class="w-full bg-dark-card border border-gray-700 rounded-lg px-4 py-3 text-txt" onchange="toggleS2Resolved()"> <option value="">선택하세요</option> <option value="민사재판">민사재판</option> <option value="형사재판">형사재판</option> <option value="행정재판">행정재판</option> <option value="법원의재판을받을수없음">법원의 재판을 받을 수 없음</option> </select>
+      </div>
+      <div id="s2-resolved-wrap"><label class="block text-sm text-muted mb-1">해결 여부 *</label>
+       <div class="flex gap-4"><label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="s2resolved" value="해결됨" class="accent-sec"> <span>해결됨</span></label> <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="s2resolved" value="해결안됨" class="accent-sec"> <span>해결안됨</span></label>
+       </div>
+      </div>
+     </fieldset><!-- STEP 3 -->
+     <fieldset class="border border-gray-700 rounded-xl p-4 space-y-3"><legend class="text-ok font-semibold px-2">STEP 3 — 헌법소원</legend>
+      <div><label class="block text-sm text-muted mb-1">헌법소원 충족 여부 *</label>
+       <div class="flex gap-4"><label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="s3answer" value="충족" class="accent-emerald-500"> <span>충족</span></label> <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="s3answer" value="미충족" class="accent-emerald-500"> <span>미충족</span></label>
+       </div>
+      </div>
+     </fieldset>
+     <div><label class="block text-sm text-muted mb-1">최종 해설 *</label> <textarea id="cf-explanation" required rows="3" class="w-full bg-dark-card border border-gray-700 rounded-lg px-4 py-3 text-txt" placeholder="게임 완료 후 표시될 해설을 작성하세요..."></textarea>
+     </div><button type="submit" class="btn-press w-full py-3 rounded-lg bg-pri text-white font-semibold hover:bg-indigo-500 text-lg">💾 저장하기</button>
+    </form>
+   </div><!-- Teacher Student Management -->
+   <div id="screen-teacher-student-mgmt" class="screen hidden flex-1 flex flex-col p-4 sm:p-6 overflow-auto">
+    <div class="flex items-center gap-3 mb-6"><button onclick="showScreen('teacher-dash');renderCases()" class="text-muted hover:text-txt"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+     <h2 class="font-title text-2xl text-pri">👩‍🎓 학생 관리</h2>
+    </div>
+    <div class="bg-dark-card rounded-xl overflow-hidden">
+     <table class="w-full text-sm">
+      <thead>
+       <tr class="bg-dark-surface text-muted">
+        <th class="px-4 py-3 text-left">학년</th>
+        <th class="px-4 py-3 text-left">반</th>
+        <th class="px-4 py-3 text-left">이름</th>
+        <th class="px-4 py-3 text-right">삭제</th>
+       </tr>
+      </thead>
+      <tbody id="student-table-body"></tbody>
+     </table>
+     <div id="no-students" class="hidden text-center text-muted py-8">
+      접속한 학생이 없습니다.
+     </div>
+    </div>
+   </div><!-- Student Login -->
+   <div id="screen-student-login" class="screen hidden flex-1 flex flex-col items-center justify-center p-6">
+    <div class="bg-dark-card rounded-2xl p-8 w-full max-w-sm anim-fadeUp"><button onclick="showScreen('home')" class="text-muted hover:text-txt mb-4 flex items-center gap-1 text-sm"><i data-lucide="arrow-left" class="w-4 h-4"></i> 돌아가기</button>
+     <h2 class="font-title text-2xl text-sec mb-6 text-center">🎒 학생 로그인</h2>
+     <form onsubmit="handleStudentLogin(event)" class="space-y-3">
+      <div><label class="block text-sm text-muted mb-1">학년</label> <select id="stu-grade" required class="w-full bg-dark-surface border border-gray-700 rounded-lg px-4 py-3 text-txt"> <option value="">선택</option> <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option> </select>
+      </div>
+      <div><label class="block text-sm text-muted mb-1">반</label> <select id="stu-class" required class="w-full bg-dark-surface border border-gray-700 rounded-lg px-4 py-3 text-txt"> <option value="">선택</option> <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option> </select>
+      </div>
+      <div><label class="block text-sm text-muted mb-1">이름</label> <input id="stu-name" required class="w-full bg-dark-surface border border-gray-700 rounded-lg px-4 py-3 text-txt" placeholder="이름을 입력하세요">
+      </div><button type="submit" class="btn-press w-full py-3 rounded-lg bg-sec text-dark-bg font-semibold hover:bg-amber-400 mt-2">입장하기</button>
+     </form>
+    </div>
+   </div><!-- Student Case List -->
+   <div id="screen-student-cases" class="screen hidden flex-1 flex flex-col p-4 sm:p-6 overflow-auto">
+    <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+     <div class="flex items-center gap-3"><button onclick="showScreen('home')" class="text-muted hover:text-txt"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+      <h2 class="font-title text-2xl text-sec">📚 사건 목록</h2>
+     </div><span id="student-info-badge" class="text-xs bg-dark-card px-3 py-1 rounded-full text-muted"></span>
+    </div>
+    <div id="student-case-list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <div id="no-student-cases" class="hidden flex-1 flex flex-col items-center justify-center text-muted text-center py-12">
+     <div class="text-5xl mb-3">
+      📭
+     </div>
+     <p>아직 등록된 사건이 없습니다.</p>
+     <p class="text-sm mt-1">교사가 사건을 등록하면 여기에 나타납니다.</p>
+    </div>
+   </div><!-- Game Play -->
+   <div id="screen-game" class="screen hidden flex-1 flex flex-col p-4 sm:p-6 overflow-auto">
+    <div class="flex items-center gap-3 mb-4"><button onclick="showScreen('student-cases');renderStudentCases()" class="text-muted hover:text-txt"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+     <h2 id="game-case-title" class="font-title text-xl text-pri truncate"></h2>
+    </div><!-- Step Indicator -->
+    <div class="flex items-center justify-center gap-2 mb-6">
+     <div id="step-ind-1" class="step-indicator flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-pri text-white">
+      ① 위원회
+     </div>
+     <div class="text-gray-600">
+      →
+     </div>
+     <div id="step-ind-2" class="step-indicator flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-dark-card text-muted">
+      ② 재판
+     </div>
+     <div class="text-gray-600">
+      →
+     </div>
+     <div id="step-ind-3" class="step-indicator flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-dark-card text-muted">
+      ③ 헌법소원
+     </div>
+    </div><!-- Story -->
+    <div id="game-story" class="bg-dark-card rounded-xl p-5 mb-6 border border-gray-700 leading-relaxed text-sm sm:text-base"></div><!-- Choices -->
+    <div id="game-choices" class="max-w-lg mx-auto w-full"></div>
+   </div><!-- Game Complete -->
+   <div id="screen-complete" class="screen hidden flex-1 flex flex-col items-center justify-center p-6 text-center">
+    <div class="anim-bounceIn">
+     <div class="text-7xl mb-3">
+      🏆
+     </div>
+     <h2 class="font-title text-3xl text-sec mb-2">🎉 해결 완료!</h2>
+     <p class="text-muted mb-6">올바른 권리 구제 절차를 모두 완료했습니다.</p>
+    </div>
+    <div id="complete-explanation" class="bg-dark-card rounded-xl p-6 max-w-lg w-full text-left mb-6 border border-gray-700 anim-fadeUp" style="animation-delay:0.3s;">
+     <div class="flex items-center gap-2 mb-3 text-pri font-semibold">
+      <i data-lucide="book-open" class="w-5 h-5"></i> 최종 해설
+     </div>
+     <p id="complete-explanation-text" class="leading-relaxed text-sm"></p>
+    </div><button onclick="showScreen('student-cases');renderStudentCases()" class="btn-press px-6 py-3 rounded-xl bg-sec text-dark-bg font-semibold hover:bg-amber-400 anim-fadeUp" style="animation-delay:0.5s;">다른 사건 풀기</button>
+   </div>
+  </div>
+  <script>
+// ====== STATE ======
+const STORAGE_KEY = 'rightsgame_';
+let currentStudent = null;
+let currentCase = null;
+let currentStep = 1;
+let editingCaseId = null;
+
+const defaultConfig = {
+  game_title: '권리 구제 마스터 게임',
+  teacher_password: '1234',
+  background_color: '#0f0e17',
+  card_color: '#1e1e32',
+  text_color: '#e2e8f0',
+  primary_color: '#6366f1',
+  secondary_color: '#f59e0b',
+  font_family: 'Noto Sans KR',
+  font_size: 16
+};
+
+function getConfig() {
+  return window.elementSdk ? Object.assign({}, defaultConfig, window.elementSdk.config) : defaultConfig;
+}
+
+// ====== ELEMENT SDK (Canva 배포 환경에서만 동작) ======
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+      const c = Object.assign({}, defaultConfig, config);
+      const root = document.documentElement;
+      // colors
+      document.body.style.background = c.background_color;
+      document.querySelectorAll('.bg-dark-card, fieldset, .bg-dark-card').forEach(el => { /* handled by tailwind */ });
+      // title
+      const ht = document.getElementById('home-title');
+      if (ht) ht.textContent = c.game_title;
+      // font
+      const fontStack = `${c.font_family}, 'Noto Sans KR', sans-serif`;
+      document.body.style.fontFamily = fontStack;
+      // font size
+      document.body.style.fontSize = c.font_size + 'px';
+    },
+    mapToCapabilities: (config) => {
+      const c = Object.assign({}, defaultConfig, config);
+      return {
+        recolorables: [
+          { get: () => c.background_color || defaultConfig.background_color, set: (v) => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+          { get: () => c.card_color || defaultConfig.card_color, set: (v) => { c.card_color = v; window.elementSdk.setConfig({ card_color: v }); } },
+          { get: () => c.text_color || defaultConfig.text_color, set: (v) => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+          { get: () => c.primary_color || defaultConfig.primary_color, set: (v) => { c.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } },
+          { get: () => c.secondary_color || defaultConfig.secondary_color, set: (v) => { c.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); } }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => c.font_family || defaultConfig.font_family,
+          set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => c.font_size || defaultConfig.font_size,
+          set: (v) => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      };
+    },
+    mapToEditPanelValues: (config) => {
+      const c = Object.assign({}, defaultConfig, config);
+      return new Map([
+        ['game_title', c.game_title || defaultConfig.game_title],
+        ['teacher_password', c.teacher_password || defaultConfig.teacher_password]
+      ]);
+    }
+  });
+}
+
+// ====== STORAGE HELPERS ======
+function loadAll(type) {
+  const items = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith(STORAGE_KEY)) {
+      try {
+        const item = JSON.parse(localStorage.getItem(key));
+        if (item && item.type === type) items.push(item);
+      } catch(e) {}
+    }
+  }
+  return items;
+}
+function saveItem(item) {
+  localStorage.setItem(STORAGE_KEY + item.id, JSON.stringify(item));
+}
+function deleteItem(id) {
+  localStorage.removeItem(STORAGE_KEY + id);
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+// ====== SCREEN NAV ======
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  const el = document.getElementById('screen-' + name);
+  if (el) { el.classList.remove('hidden'); }
+  if (name === 'teacher-dash') renderCases();
+  if (name === 'student-cases') renderStudentCases();
+  lucide.createIcons();
+}
+
+// ====== TOAST ======
+function toast(msg, type='info') {
+  const container = document.getElementById('toast-container');
+  const colors = { info: 'bg-pri', success: 'bg-ok', error: 'bg-err', warning: 'bg-sec text-dark-bg' };
+  const icons = { info: 'ℹ️', success: '✅', error: '❌', warning: '⚠️' };
+  const div = document.createElement('div');
+  div.className = `pointer-events-auto ${colors[type] || colors.info} px-4 py-3 rounded-lg shadow-lg text-sm font-medium anim-toast-in flex items-center gap-2`;
+  div.innerHTML = `<span>${icons[type] || ''}</span><span>${msg}</span>`;
+  container.appendChild(div);
+  setTimeout(() => {
+    div.classList.remove('anim-toast-in');
+    div.classList.add('anim-toast-out');
+    setTimeout(() => div.remove(), 300);
+  }, 2500);
+}
+
+// ====== FEEDBACK OVERLAY ======
+function showFeedback(correct, msg) {
+  const overlay = document.getElementById('feedback-overlay');
+  const card = document.getElementById('feedback-card');
+  const icon = document.getElementById('feedback-icon');
+  const title = document.getElementById('feedback-title');
+  const msgEl = document.getElementById('feedback-msg');
+  overlay.classList.remove('hidden');
+  if (correct) {
+    card.className = 'rounded-2xl p-8 text-center max-w-sm mx-4 bg-ok/20 border-2 border-ok anim-bounceIn';
+    icon.textContent = '✅';
+    title.textContent = '정답입니다!';
+    title.className = 'font-title text-2xl mb-2 text-ok';
+  } else {
+    card.className = 'rounded-2xl p-8 text-center max-w-sm mx-4 bg-err/20 border-2 border-err anim-shake';
+    icon.textContent = '❌';
+    title.textContent = '오답입니다!';
+    title.className = 'font-title text-2xl mb-2 text-err';
+  }
+  msgEl.textContent = msg || '';
+  msgEl.className = 'text-base leading-relaxed text-txt';
+  setTimeout(() => { overlay.classList.add('hidden'); }, 2000);
+}
+
+// ====== TEACHER LOGIN ======
+function handleTeacherLogin(e) {
+  e.preventDefault();
+  const pw = document.getElementById('teacher-pw').value;
+  const c = getConfig();
+  if (pw === c.teacher_password) {
+    toast('교사 모드에 접속했습니다.', 'success');
+    showScreen('teacher-dash');
+  } else {
+    toast('비밀번호가 틀렸습니다.', 'error');
+    document.getElementById('teacher-pw').value = '';
+  }
+}
+
+// ====== TEACHER CASE MANAGEMENT ======
+function renderCases() {
+  const cases = loadAll('case');
+  const list = document.getElementById('case-list');
+  const noCases = document.getElementById('no-cases');
+  list.innerHTML = '';
+  if (cases.length === 0) {
+    noCases.classList.remove('hidden');
+    list.classList.add('hidden');
+    return;
+  }
+  noCases.classList.add('hidden');
+  list.classList.remove('hidden');
+  cases.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'bg-dark-card rounded-xl p-5 border border-gray-700 card-hover anim-fadeUp';
+    div.style.animationDelay = (i * 0.05) + 's';
+    div.innerHTML = `
+      <h3 class="font-semibold text-lg mb-2 text-pri">${esc(c.title)}</h3>
+      <p class="text-muted text-sm line-clamp-2 mb-4">${esc(c.story)}</p>
+      <div class="flex gap-2">
+        <button onclick="editCase('${c.id}')" class="btn-press flex-1 py-2 rounded-lg bg-dark-surface border border-gray-600 text-sm hover:border-pri flex items-center justify-center gap-1"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i> 수정</button>
+        <button onclick="confirmDeleteCase(this,'${c.id}')" class="btn-press flex-1 py-2 rounded-lg bg-dark-surface border border-gray-600 text-sm hover:border-err text-err flex items-center justify-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 삭제</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+  lucide.createIcons();
+}
+
+function confirmDeleteCase(btn, id) {
+  if (btn.dataset.confirmReady === 'true') {
+    deleteItem(id);
+    toast('사건이 삭제되었습니다.', 'success');
+    renderCases();
+    return;
+  }
+  btn.dataset.confirmReady = 'true';
+  btn.innerHTML = '<span class="text-err font-semibold">한번 더 클릭</span>';
+  setTimeout(() => {
+    btn.dataset.confirmReady = 'false';
+    btn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 삭제';
+    lucide.createIcons();
+  }, 2500);
+}
+
+// ====== CASE FORM ======
+function openCaseForm(id) {
+  editingCaseId = id || null;
+  const formTitle = document.getElementById('form-title');
+  document.getElementById('case-id').value = '';
+  document.getElementById('cf-title').value = '';
+  document.getElementById('cf-story').value = '';
+  document.getElementById('cf-s1-answer').value = '';
+  document.getElementById('cf-s2-answer').value = '';
+  document.getElementById('cf-explanation').value = '';
+  // Clear radios
+  document.querySelectorAll('input[name="s1resolved"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="s2resolved"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="s3answer"]').forEach(r => r.checked = false);
+
+  if (id) {
+    const item = JSON.parse(localStorage.getItem(STORAGE_KEY + id));
+    if (item) {
+      formTitle.textContent = '사건 수정';
+      document.getElementById('case-id').value = item.id;
+      document.getElementById('cf-title').value = item.title || '';
+      document.getElementById('cf-story').value = item.story || '';
+      document.getElementById('cf-s1-answer').value = item.step1_answer || '';
+      document.getElementById('cf-s2-answer').value = item.step2_answer || '';
+      document.getElementById('cf-explanation').value = item.final_explanation || '';
+      // Set radios via JS
+      setRadio('s1resolved', item.step1_resolved);
+      setRadio('s2resolved', item.step2_resolved);
+      setRadio('s3answer', item.step3_answer);
+    }
+  } else {
+    formTitle.textContent = '새 사건 만들기';
+  }
+  toggleS1Resolved();
+  toggleS2Resolved();
+  showScreen('teacher-form');
+}
+
+function editCase(id) { openCaseForm(id); }
+
+function setRadio(name, val) {
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+    r.checked = (r.value === val);
+  });
+}
+function getRadio(name) {
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  return checked ? checked.value : '';
+}
+
+function toggleS1Resolved() {
+  const v = document.getElementById('cf-s1-answer').value;
+  document.getElementById('s1-resolved-wrap').style.display = (v === '해당사항없음' || v === '') ? 'none' : 'block';
+}
+function toggleS2Resolved() {
+  const v = document.getElementById('cf-s2-answer').value;
+  document.getElementById('s2-resolved-wrap').style.display = (v === '법원의재판을받을수없음' || v === '') ? 'none' : 'block';
+}
+
+function handleCaseSubmit(e) {
+  e.preventDefault();
+  const s1a = document.getElementById('cf-s1-answer').value;
+  const s2a = document.getElementById('cf-s2-answer').value;
+  const s1r = getRadio('s1resolved');
+  const s2r = getRadio('s2resolved');
+  const s3a = getRadio('s3answer');
+
+  // Validation
+  if (s1a !== '해당사항없음' && !s1r) { toast('STEP1 해결여부를 선택하세요.', 'warning'); return; }
+  if (s2a !== '법원의재판을받을수없음' && !s2r) { toast('STEP2 해결여부를 선택하세요.', 'warning'); return; }
+  if (!s3a) { toast('STEP3 헌법소원 충족여부를 선택하세요.', 'warning'); return; }
+
+  const id = document.getElementById('case-id').value || genId();
+  const item = {
+    id, type: 'case',
+    title: document.getElementById('cf-title').value,
+    story: document.getElementById('cf-story').value,
+    step1_answer: s1a,
+    step1_resolved: s1a === '해당사항없음' ? '' : s1r,
+    step2_answer: s2a,
+    step2_resolved: s2a === '법원의재판을받을수없음' ? '' : s2r,
+    step3_answer: s3a,
+    final_explanation: document.getElementById('cf-explanation').value
+  };
+  saveItem(item);
+  toast(editingCaseId ? '사건이 수정되었습니다.' : '새 사건이 등록되었습니다.', 'success');
+  showScreen('teacher-dash');
+}
+
+// ====== STUDENT MANAGEMENT ======
+function renderStudents() {
+  const students = loadAll('student');
+  const tbody = document.getElementById('student-table-body');
+  const noStu = document.getElementById('no-students');
+  tbody.innerHTML = '';
+  if (students.length === 0) { noStu.classList.remove('hidden'); return; }
+  noStu.classList.add('hidden');
+  students.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.className = 'border-t border-gray-700';
+    tr.innerHTML = `
+      <td class="px-4 py-3">${esc(s.student_grade)}학년</td>
+      <td class="px-4 py-3">${esc(s.student_class)}반</td>
+      <td class="px-4 py-3 font-medium">${esc(s.student_name)}</td>
+      <td class="px-4 py-3 text-right"><button onclick="deleteStudentRow(this,'${s.id}')" class="text-err hover:text-red-300 text-xs btn-press">삭제</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+function deleteStudentRow(btn, id) {
+  if (btn.dataset.confirmReady === 'true') {
+    deleteItem(id);
+    toast('학생이 삭제되었습니다.', 'success');
+    renderStudents();
+    return;
+  }
+  btn.dataset.confirmReady = 'true';
+  btn.textContent = '확인?';
+  setTimeout(() => { btn.dataset.confirmReady = 'false'; btn.textContent = '삭제'; }, 2500);
+}
+
+// ====== STUDENT LOGIN ======
+function handleStudentLogin(e) {
+  e.preventDefault();
+  const grade = document.getElementById('stu-grade').value;
+  const cls = document.getElementById('stu-class').value;
+  const name = document.getElementById('stu-name').value.trim();
+  if (!grade || !cls || !name) { toast('모든 항목을 입력해주세요.', 'warning'); return; }
+
+  currentStudent = { id: genId(), type: 'student', student_grade: grade, student_class: cls, student_name: name };
+  saveItem(currentStudent);
+  toast(`${name} 학생, 환영합니다! 🎉`, 'success');
+  document.getElementById('student-info-badge').textContent = `${grade}학년 ${cls}반 ${name}`;
+  showScreen('student-cases');
+}
+
+// ====== STUDENT CASE LIST ======
+function renderStudentCases() {
+  const cases = loadAll('case');
+  const list = document.getElementById('student-case-list');
+  const noCases = document.getElementById('no-student-cases');
+  list.innerHTML = '';
+  if (cases.length === 0) { noCases.classList.remove('hidden'); list.classList.add('hidden'); return; }
+  noCases.classList.add('hidden');
+  list.classList.remove('hidden');
+  cases.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'bg-dark-card rounded-xl p-5 border border-gray-700 card-hover cursor-pointer anim-fadeUp';
+    div.style.animationDelay = (i * 0.06) + 's';
+    div.onclick = () => startGame(c);
+    div.innerHTML = `
+      <div class="flex items-start gap-3">
+        <div class="text-3xl">📋</div>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-lg text-sec mb-1">${esc(c.title)}</h3>
+          <p class="text-muted text-sm line-clamp-2">${esc(c.story)}</p>
+        </div>
+        <i data-lucide="chevron-right" class="w-5 h-5 text-muted mt-1 flex-shrink-0"></i>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+  lucide.createIcons();
+}
+
+// ====== GAME ======
+function startGame(caseData) {
+  currentCase = caseData;
+  currentStep = 1;
+  document.getElementById('game-case-title').textContent = caseData.title;
+  document.getElementById('game-story').textContent = caseData.story;
+  updateStepIndicators();
+  renderChoices();
+  showScreen('game');
+}
+
+function updateStepIndicators() {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById('step-ind-' + i);
+    if (i < currentStep) {
+      el.className = 'step-indicator flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-ok text-white';
+    } else if (i === currentStep) {
+      el.className = 'step-indicator flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-pri text-white anim-pulse';
+    } else {
+      el.className = 'step-indicator flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-dark-card text-muted';
+    }
+  }
+}
+
+function renderChoices() {
+  const container = document.getElementById('game-choices');
+  container.innerHTML = '';
+
+  if (currentStep === 1) {
+    const choices = ['한국소비자원', '언론중재위원회', '국민권익위원회', '국가인권위원회'];
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-2 gap-3 mb-3';
+    choices.forEach((ch, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-press bg-dark-card border border-gray-600 hover:border-pri hover:bg-pri/10 rounded-xl p-4 text-center font-medium transition-all anim-slideIn';
+      btn.style.animationDelay = (i * 0.08) + 's';
+      btn.textContent = ch;
+      btn.onclick = () => handleStep1(ch);
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
+    // Special button
+    const special = document.createElement('button');
+    special.className = 'btn-press w-full bg-dark-card border-2 border-dashed border-gray-600 hover:border-sec hover:bg-sec/10 rounded-xl p-4 text-center font-medium transition-all anim-slideIn flex items-center justify-center gap-2';
+    special.style.animationDelay = '0.35s';
+    special.innerHTML = '⚡ 해당사항없음';
+    special.onclick = () => handleStep1('해당사항없음');
+    container.appendChild(special);
+  } else if (currentStep === 2) {
+    const choices = ['민사재판', '형사재판', '행정재판'];
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-3 gap-3 mb-3';
+    choices.forEach((ch, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-press bg-dark-card border border-gray-600 hover:border-sec hover:bg-sec/10 rounded-xl p-4 text-center font-medium transition-all anim-slideIn';
+      btn.style.animationDelay = (i * 0.08) + 's';
+      btn.textContent = ch;
+      btn.onclick = () => handleStep2(ch);
+      grid.appendChild(btn);
+    });
+    container.appendChild(grid);
+    const special = document.createElement('button');
+    special.className = 'btn-press w-full bg-dark-card border-2 border-dashed border-gray-600 hover:border-sec hover:bg-sec/10 rounded-xl p-4 text-center font-medium transition-all anim-slideIn flex items-center justify-center gap-2';
+    special.style.animationDelay = '0.3s';
+    special.innerHTML = '⚡ 법원의 재판을 받을 수 없음';
+    special.onclick = () => handleStep2('법원의재판을받을수없음');
+    container.appendChild(special);
+  } else if (currentStep === 3) {
+    const wrap = document.createElement('div');
+    wrap.className = 'grid grid-cols-2 gap-4';
+    const btnYes = document.createElement('button');
+    btnYes.className = 'btn-press bg-ok/20 border-2 border-ok hover:bg-ok/30 rounded-xl p-6 text-center font-semibold text-ok transition-all anim-slideIn text-lg';
+    btnYes.textContent = '헌법소원 청구하기';
+    btnYes.onclick = () => handleStep3('충족');
+    const btnNo = document.createElement('button');
+    btnNo.className = 'btn-press bg-err/20 border-2 border-err hover:bg-err/30 rounded-xl p-6 text-center font-semibold text-err transition-all anim-slideIn text-lg';
+    btnNo.style.animationDelay = '0.1s';
+    btnNo.textContent = '포기하기';
+    btnNo.onclick = () => handleStep3('미충족');
+    wrap.appendChild(btnYes);
+    wrap.appendChild(btnNo);
+    container.appendChild(wrap);
+  }
+  lucide.createIcons();
+}
+
+function handleStep1(choice) {
+  const correct = currentCase.step1_answer;
+  if (choice !== correct) {
+    showFeedback(false, '다시 생각해보세요! 이 사건에 맞는 위원회를 선택해주세요.');
+    return;
+  }
+  if (choice === '해당사항없음') {
+    showFeedback(true, '맞습니다! 위원회로 해결할 수 없는 사건입니다. 법원의 재판을 살펴봅시다.');
+    setTimeout(() => { currentStep = 2; updateStepIndicators(); renderChoices(); }, 2000);
+  } else if (currentCase.step1_resolved === '해결됨') {
+    showFeedback(true, `정답! ${choice}을(를) 통해 문제가 해결되었습니다! 🎉`);
+    setTimeout(() => { showComplete(); }, 2000);
+  } else {
+    showFeedback(true, `맞습니다! 하지만 ${choice}에서 해결되지 않았습니다. 다음 단계로 넘어갑시다.`);
+    setTimeout(() => { currentStep = 2; updateStepIndicators(); renderChoices(); }, 2000);
+  }
+}
+
+function handleStep2(choice) {
+  const correct = currentCase.step2_answer;
+  if (choice !== correct) {
+    showFeedback(false, '다시 생각해보세요! 이 사건에 맞는 재판 유형을 선택해주세요.');
+    return;
+  }
+  if (choice === '법원의재판을받을수없음') {
+    showFeedback(true, '맞습니다! 법원의 재판으로 해결할 수 없습니다. 헌법소원을 살펴봅시다.');
+    setTimeout(() => { currentStep = 3; updateStepIndicators(); renderChoices(); }, 2000);
+  } else if (currentCase.step2_resolved === '해결됨') {
+    showFeedback(true, `정답! ${choice}을(를) 통해 문제가 해결되었습니다! 🎉`);
+    setTimeout(() => { showComplete(); }, 2000);
+  } else {
+    showFeedback(true, `맞습니다! 하지만 ${choice}에서 해결되지 않았습니다. 헌법소원을 살펴봅시다.`);
+    setTimeout(() => { currentStep = 3; updateStepIndicators(); renderChoices(); }, 2000);
+  }
+}
+
+function handleStep3(choice) {
+  const correct = currentCase.step3_answer;
+  if (choice !== correct) {
+    showFeedback(false, correct === '충족' ? '헌법소원 요건을 다시 생각해보세요!' : '이 사건은 헌법소원 요건을 충족하지 않습니다.');
+    return;
+  }
+  if (choice === '충족') {
+    showFeedback(true, '정답! 헌법소원을 청구하여 문제가 해결되었습니다! 🎉');
+  } else {
+    showFeedback(true, '맞습니다! 이 사건은 헌법소원 요건을 충족하지 않습니다.');
+  }
+  setTimeout(() => { showComplete(); }, 2000);
+}
+
+function showComplete() {
+  document.getElementById('complete-explanation-text').textContent = currentCase.final_explanation || '해설이 없습니다.';
+  showScreen('complete');
+}
+
+// ====== UTIL ======
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+// ====== INIT ======
+document.addEventListener('DOMContentLoaded', () => {
+  toggleS1Resolved();
+  toggleS2Resolved();
+  lucide.createIcons();
+});
+</script>
+ </body>
+</html>
